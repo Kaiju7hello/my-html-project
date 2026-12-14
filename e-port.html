@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My e-portfolio</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap");
+body{margin:0}
+/* layout: cobalt identity band, filter pills, two-column activity cards */
+:root{--bg:#f2f4f9;--card:#fff;--ink:#141d38;--mute:#57627a;--line:#dbe0ec;--band:#2240b8;--onband:#fff;--sun:#ffc21f;--onsun:#241a00;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1426;--card:#19213a;--ink:#edf0fb;--mute:#aab3cc;--line:#2d3857;--band:#1b3190;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1426;--card:#19213a;--ink:#edf0fb;--mute:#aab3cc;--line:#2d3857;--band:#1b3190;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+.wrap{max-width:900px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:8px 0;overflow-wrap:anywhere}
+header{background:var(--band);color:var(--onband);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 48px);padding-bottom:32px}
+h1{font-size:clamp(2.6rem,11vw,5rem);font-weight:800;line-height:1}
+header p{max-width:58ch}
+.school{font-weight:700;color:var(--sun)}
+.stats{display:flex;flex-wrap:wrap;gap:32px;margin-top:24px}
+.stats b{display:block;font:800 2rem/1 var(--display);font-variant-numeric:tabular-nums}
+main{padding-block:28px 56px}
+#filters{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 .95rem var(--body);border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 16px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:var(--onsun)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:20px;align-items:start}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+article img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.in{padding:20px}
+h2{font-size:1.4rem;margin-top:6px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem;color:var(--mute);font-weight:500}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+summary{cursor:pointer;font-weight:700}
+footer{color:var(--mute);font-size:.9rem;margin-top:32px}
+.doc{display:inline-block;margin-top:12px;font-weight:700;color:inherit}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 id="name"></h1>
+  <p class="school" id="school"></p>
+  <p id="about"></p>
+  <div class="stats" id="stats"></div>
+</div></header>
+<main class="wrap">
+  <div id="filters" aria-label="Filter by category"></div>
+  <div id="list"></div>
+</main>
+<script>
+// ---- EDIT HERE ----
+const ME={name:"Benz Rayver C. Diaz",school:"QCU SBIT-1H",about:"I like cooking, listening to music and coding."};
+const ACTIVITIES=[
+ {title:"Activity 1",category:"Midterms",date:"",role:"Student",learned:"What you learned.",photo:"",file:"Activity No. 1.docx"},
+ {title:"Activity 2",category:"Midterms",date:"",role:"Student",what:"What you did.",learned:"What you learned.",photo:"",file:"Activity No. 2.docx"},
+ {title:"Activity 3",category:"Midterms",date:"",role:"Student",what:"What you did.",learned:"What you learned.",photo:"Activity No.3 (2).png",file:""},
+ {title:"Activity 4",category:"Midterms",date:"",role:"Student",what:"What you did.",learned:"What you learned.",photo:"",file:"Act no.4.pdf"},
+ {title:"Activity 5",category:"Midterms",date:"",role:"Student",what:"What you did.",learned:"What you learned.",photo:"Act no.5.jpg",file:""},
+ {title:"Activity 6",category:"Midterms",date:"",role:"Student",what:"What you did.",learned:"What you learned.",photo:"",file:"Act No. 6 - Copy.docx"},
+ {title:"Activity 7",category:"Finals",date:"",role:"Student",what:"What you did.",learned:"What you learned.",photo:"",file:"Diaz - 1 (2nd Sem) ass.docx"},
+];
+// -------------------
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+for(const k of ["name","school","about"])$(k).textContent=ME[k];
+const cats=[...new Set(ACTIVITIES.map(a=>a.category))];
+const roles=ACTIVITIES.filter(a=>/leader|organi|captain|president/i.test(a.role)).length;
+[[ACTIVITIES.length,"activities"],[cats.length,"categories"],[roles,"leadership roles"]].forEach(([n,t])=>{const d=el("div");d.append(el("b",String(n)),t);$("stats").append(d)});
+function show(filter){
+  $("filters").textContent="";
+  ["All",...cats].forEach(c=>{const b=el("button",c);b.type="button";b.setAttribute("aria-pressed",c===filter);b.onclick=()=>{show(c);[...$("filters").children].find(x=>x.textContent===c).focus()};$("filters").append(b)});
+  $("list").textContent="";
+  ACTIVITIES.filter(a=>filter==="All"||a.category===filter).sort((a,b)=>b.date.localeCompare(a.date)).forEach(a=>{
+    const card=el("article"),inner=el("div","","in"),meta=el("div","","meta");
+    if(a.photo){const img=el("img");img.src=a.photo;img.alt=a.title;card.append(img)}
+    const when=a.date?new Date(a.date+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"Date";
+    [a.category,when,a.role].filter(Boolean).forEach(t=>meta.append(el("span",t)));
+    const more=el("details");more.append(el("summary","What I learned"),el("p",a.learned));
+    inner.append(meta,el("h2",a.title),el("p",a.what),more);if(a.file){const l=el("a","Open document","doc");l.href=a.file;l.target="_blank";l.rel="noopener";inner.append(l)}
+    card.append(inner);$("list").append(card);
+  });
+}
+show("All");
+</script>
+</body>
+</html>
